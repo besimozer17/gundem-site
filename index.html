@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="tr" data-tema="oto">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<script>window.STATIK=true;window.KOD='d3bc20ad52'</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gündem">
+<meta name="format-detection" content="telephone=no">
+<title>Gündem</title>
+<link rel="icon" href="static/ikon.png">
+<link rel="apple-touch-icon" href="static/ikon-180.png">
+<link rel="manifest" href="manifest.webmanifest?v=1796456823">
+<style>
+:root{
+  --bg:#f4f5f8;--yuzey:#ffffff;--yuzey2:#f8f9fb;--yazi:#0f172a;--soluk:#64748b;--cizgi:#e5e7ef;
+  --vurgu:#e11d48;--vurgu2:#fff1f3;--golge:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.06);
+  --golge2:0 8px 30px rgba(15,23,42,.12);--cam:rgba(255,255,255,.78);--r:16px;
+  --siyaset:#e11d48;--dunya:#2563eb;--ekonomi:#059669;--spor:#ea580c;--bilim:#7c3aed;--teknoloji:#0891b2;--magazin:#db2777;
+}
+html[data-tema=koyu]{--bg:#0b0f17;--yuzey:#141a24;--yuzey2:#10151e;--yazi:#e8ecf3;--soluk:#8b95a7;--cizgi:#232b38;--vurgu:#fb5b7a;--vurgu2:#2a1620;--golge:0 1px 2px rgba(0,0,0,.3);--golge2:0 10px 40px rgba(0,0,0,.5);--cam:rgba(16,21,30,.78)}
+@media (prefers-color-scheme:dark){html[data-tema=oto]{--bg:#0b0f17;--yuzey:#141a24;--yuzey2:#10151e;--yazi:#e8ecf3;--soluk:#8b95a7;--cizgi:#232b38;--vurgu:#fb5b7a;--vurgu2:#2a1620;--golge:0 1px 2px rgba(0,0,0,.3);--golge2:0 10px 40px rgba(0,0,0,.5);--cam:rgba(16,21,30,.78)}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--yazi);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--cizgi);border-radius:10px;border:2px solid var(--bg)}
+/* üst çubuk */
+header{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:10px 20px;background:var(--cam);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--cizgi);height:62px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.6px;cursor:pointer;margin-right:8px;user-select:none}
+.logo img{width:32px;height:32px;border-radius:9px;box-shadow:0 4px 12px rgba(225,29,72,.35)}
+.arama{flex:1;max-width:560px;position:relative}
+.arama input{width:100%;font:inherit;padding:9px 14px 9px 38px;border:1px solid var(--cizgi);border-radius:999px;background:var(--yuzey2);color:var(--yazi);outline:none;transition:.15s}
+.arama input:focus{border-color:var(--vurgu);box-shadow:0 0 0 4px color-mix(in srgb,var(--vurgu) 15%,transparent);background:var(--yuzey)}
+.arama:before{content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-52%);font-size:19px;color:var(--soluk)}
+select,.btn{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--cizgi);border-radius:10px;background:var(--yuzey);color:var(--yazi);cursor:pointer;transition:.15s;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover,select:hover{border-color:color-mix(in srgb,var(--soluk) 60%,transparent);transform:translateY(-1px)}
+.btn.ana{background:linear-gradient(135deg,var(--vurgu),#f97316);border:none;color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--vurgu) 35%,transparent)}
+.btn.ikon{width:38px;justify-content:center;padding:8px 0}
+.bosluk{flex:1}
+#durum{font-size:12px;color:var(--soluk);display:flex;align-items:center;gap:6px;max-width:330px}
+#durum .nokta{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2);flex-shrink:0}
+#durum .nokta.calis{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2);animation:nabiz 1.2s infinite}
+@keyframes nabiz{50%{opacity:.4}}
+#menuBtn{display:none}
+/* yerleşim */
+.duzen{display:flex}
+nav{width:248px;flex-shrink:0;padding:14px 10px 30px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+nav h4{margin:18px 12px 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--soluk)}
+nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;text-decoration:none;cursor:pointer;font-size:14px;transition:.12s;margin:1px 0}
+nav a .ad{flex:1}
+nav a:hover{background:var(--yuzey)}
+nav a.aktif{background:var(--yuzey);box-shadow:var(--golge);font-weight:650}
+nav a.aktif .ik{transform:scale(1.1)}
+nav a small{font-size:11.5px;color:var(--soluk);background:var(--yuzey2);border:1px solid var(--cizgi);padding:0 7px;border-radius:999px;min-width:26px;text-align:center}
+nav .ik{width:22px;text-align:center;transition:.15s}
+main{flex:1;padding:22px 28px 60px;max-width:1340px;min-width:0}
+.sayfa-bas{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h2{margin:0;font-size:28px;letter-spacing:-.8px;line-height:1.2}
+.alt{color:var(--soluk);font-size:13.5px;margin-top:4px}
+/* kartlar */
+.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.kart{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);cursor:pointer;box-shadow:var(--golge);display:flex;flex-direction:column;overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .18s;position:relative}
+.kart:hover{transform:translateY(-3px);box-shadow:var(--golge2);border-color:transparent}
+.kart .gorsel{height:168px;background:var(--yuzey2) center/cover no-repeat;position:relative}
+.kart .gorsel:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.28))}
+.kart .govde{padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px}
+.kart:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kat,var(--vurgu));opacity:0;transition:.18s;z-index:1}
+.kart:hover:before{opacity:1}
+.ust{font-size:12px;color:var(--soluk);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ust b{color:var(--yazi);font-weight:650}
+.cip{font-size:11px;font-weight:650;padding:2px 9px;border-radius:999px;color:var(--kat,var(--soluk));background:color-mix(in srgb,var(--kat,var(--soluk)) 12%,transparent)}
+.kart h3{margin:0;font-size:16.5px;line-height:1.38;letter-spacing:-.2px}
+.orj{font-size:12px;color:var(--soluk);font-style:italic;line-height:1.4}
+.kart p{margin:0;font-size:13.5px;color:var(--soluk);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bay{width:18px;height:13px;border-radius:3px;vertical-align:-2px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+/* filtre */
+.filtre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.filtre .btn{padding:5px 13px;font-size:13px;border-radius:999px}
+.filtre .btn.aktif{background:var(--yazi);color:var(--bg);border-color:var(--yazi)}
+/* öne çıkanlar */
+.manset{display:grid;grid-template-columns:1.25fr 1fr;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:22px;overflow:hidden;box-shadow:var(--golge);margin-bottom:22px}
+.manset .gorsel{min-height:320px;background:var(--yuzey2) center/cover no-repeat;position:relative;cursor:pointer}
+.manset .gorsel:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,rgba(0,0,0,.08))}
+.manset .ic{padding:24px 26px;display:flex;flex-direction:column;gap:10px}
+.manset h3{font-size:25px;line-height:1.25;letter-spacing:-.6px;margin:2px 0;cursor:pointer}
+.manset h3:hover,.kume h3:hover{color:var(--vurgu)}
+.kumeler{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}
+.kume{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);padding:16px 18px;box-shadow:var(--golge);display:flex;flex-direction:column;gap:6px}
+.kume h3{margin:2px 0 2px;font-size:17px;line-height:1.35;cursor:pointer;letter-spacing:-.2px}
+.uye{font-size:13.5px;padding:6px 0;border-top:1px solid var(--cizgi);cursor:pointer;display:flex;gap:10px;align-items:baseline;transition:.12s}
+.uye:hover{color:var(--vurgu)}
+.uye b{font-weight:600;white-space:nowrap;color:var(--soluk);font-size:12.5px;min-width:120px}
+.rozet{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,var(--vurgu),#f97316);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 10px}
+.bolum{display:flex;align-items:center;gap:10px;margin:34px 0 14px;font-size:19px;font-weight:750;letter-spacing:-.3px}
+.bolum:before{content:"";width:6px;height:22px;border-radius:4px;background:var(--kat,var(--vurgu))}
+/* X */
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.liste{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);overflow:hidden;box-shadow:var(--golge)}
+.liste .sat{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--cizgi);cursor:pointer;transition:.12s}
+.liste .sat:last-child{border-bottom:none}
+.liste .sat:hover{background:var(--yuzey2)}
+.liste .sat.sec{background:var(--vurgu2);box-shadow:inset 3px 0 0 var(--vurgu)}
+.liste .no{width:26px;height:26px;border-radius:8px;background:var(--yuzey2);border:1px solid var(--cizgi);display:grid;place-items:center;color:var(--soluk);font-size:12px;font-weight:700;flex-shrink:0}
+.liste .sat:nth-child(-n+3) .no{background:linear-gradient(135deg,var(--vurgu),#f97316);color:#fff;border:none}
+.liste .ad{flex:1;font-weight:600;min-width:0}
+.liste .ek{font-size:11.5px;color:var(--soluk);text-align:right;line-height:1.3}
+.panel{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);padding:18px;box-shadow:var(--golge);position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto}
+.panel.bos{color:var(--soluk);text-align:center;padding:40px 18px}
+.gonderi{padding:12px 0;border-top:1px solid var(--cizgi)}.gonderi p{margin:0 0 6px;white-space:pre-wrap;line-height:1.55;font-size:14.5px;overflow-wrap:anywhere}
+.gonderi .kim{font-size:12.5px;color:var(--soluk);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}.gonderi .kim b{color:var(--yazi)}.gonderi .av{width:22px;height:22px;border-radius:50%}
+.gonderi .medya{position:relative;display:block;margin:6px 0}.gonderi .medya img{max-width:100%;max-height:340px;border-radius:12px;display:block}.gonderi .oynat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:54px;height:54px;display:grid;place-items:center;font-size:22px}
+.xdug .btn{flex:1 1 auto;justify-content:center}
+.vsira{display:grid;grid-auto-flow:column;grid-auto-columns:min(270px,74%);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}.vsira .vk{scroll-snap-align:start}
+.vizgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.vk{cursor:pointer;min-width:0}.vk .vg{position:relative;aspect-ratio:16/9;border-radius:12px;background:#000 center/cover;overflow:hidden}
+.vk .vg .oynat{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.55);color:#fff;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;font-size:18px;opacity:.85}
+.canli-r{position:absolute;left:8px;top:8px;background:#e11d2e;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:.3px}
+.vk .sure{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;font-size:11.5px;padding:1px 6px;border-radius:5px}
+.vk .vb{font-size:14px;font-weight:600;line-height:1.35;margin:7px 0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vk-alt{font-size:12px;color:var(--soluk);display:flex;flex-wrap:wrap;gap:4px 8px}.vk-alt a{color:var(--yazi);font-weight:600;cursor:pointer}
+.kanallar{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:16px}
+.kk{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--cizgi);border-radius:14px;background:var(--yuzey);cursor:pointer}.kk img,.kk-bos{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--yuzey2)}
+.kanal-bas{display:flex;gap:14px;align-items:center;margin-top:30px}.kanal-bas img{width:72px;height:72px;border-radius:50%}
+.yt-ara{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.yt-ara input{flex:1 1 220px;min-width:0;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey);color:var(--yazi)}.yt-ara select{font:inherit;padding:9px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi)}
+.cipler{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}.cip-b{font:inherit;font-size:12.5px;border:1px solid var(--cizgi);background:var(--yuzey2);color:var(--yazi);padding:5px 10px;border-radius:999px;cursor:pointer}
+#oynatici{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:none;overflow:auto}#oynatici.acik{display:flex}
+.oy-ic{margin:auto;width:min(1100px,100%,calc((100vh - 170px)*1.778));min-width:min(100%,360px);padding-top:env(safe-area-inset-top)}.oy-ust{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;padding:10px 14px}.oy-ust b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oy-ust button{background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:38px;height:38px;font-size:16px;cursor:pointer;flex:none}
+.oy-video{position:relative;aspect-ratio:16/9;background:#000}.oy-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#oySohbet iframe{width:100%;height:min(420px,45vh);border:0;background:#fff}#oyAlt{padding:4px 14px 14px}#oyAlt .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)}#oynatici .orj{color:#bbb}#konuSekme{display:flex;flex-wrap:wrap}#konuSekme button{flex:1}
+/* radyo */
+.rizgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rk{display:flex;gap:12px;align-items:center;padding:9px 6px 9px 12px;border:1px solid var(--cizgi);border-radius:14px;background:var(--yuzey);cursor:pointer;min-width:0;transition:.12s}
+.rk:hover{border-color:color-mix(in srgb,var(--soluk) 60%,transparent)}.rk.cal{border-color:var(--vurgu);background:var(--vurgu2)}
+.rlogo{width:46px;height:46px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--yuzey2);font-size:20px;overflow:hidden;position:relative}
+.rlogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.rb{flex:1;min-width:0}.rb b,.rb .orj{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal}
+.yildiz{background:none;border:none;font-size:20px;cursor:pointer;color:var(--soluk);padding:6px 8px;flex:none;line-height:1}.yildiz.dolu{color:#f59e0b}
+#radyoCubuk{position:fixed;left:0;right:0;bottom:0;z-index:28;display:none;align-items:center;gap:8px;padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--cam);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-top:1px solid var(--cizgi);box-shadow:0 -6px 24px rgba(0,0,0,.1)}
+body.radyo-acik #radyoCubuk{display:flex}body.radyo-acik main{padding-bottom:120px}body.radyo-acik nav{padding-bottom:100px}
+#radyoCubuk .rb{cursor:pointer}#rSes{width:110px;accent-color:var(--vurgu)}#rUyku{padding:8px 6px}
+@media (pointer:coarse){#rSes{display:none}}
+@media (max-width:600px){#radyoCubuk .rlogo,#radyoCubuk .gizle-dar,#rSes{display:none}.rkat{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding:0 16px 6px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rkat::-webkit-scrollbar{display:none}.rkat .btn{flex:none}}
+/* okuyucu */
+#perde{position:fixed;inset:0;background:rgba(10,14,22,.45);backdrop-filter:blur(3px);z-index:30;opacity:0;pointer-events:none;transition:.2s}
+#perde.acik{opacity:1;pointer-events:auto}
+#okuyucu{position:fixed;top:0;right:0;width:min(800px,100%);height:100vh;background:var(--yuzey);z-index:31;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overflow:auto;box-shadow:var(--golge2)}
+#okuyucu.acik{transform:none}
+#okuyucu .ic{padding:26px 40px 80px}
+#okuyucu h1{font-size:28px;line-height:1.25;letter-spacing:-.7px;margin:12px 0 6px}
+.kapat{position:sticky;top:14px;float:right;margin:14px 14px 0 0;width:38px;height:38px;border-radius:50%;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);cursor:pointer;font-size:16px;z-index:2}
+.kapat:hover{background:var(--yuzey2)}
+.araclar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.ozet{background:linear-gradient(135deg,var(--vurgu2),color-mix(in srgb,var(--vurgu2) 40%,var(--yuzey)));border:1px solid color-mix(in srgb,var(--vurgu) 18%,transparent);border-radius:14px;padding:16px 20px 16px 38px;margin:8px 0 0}
+.ozet li{margin:6px 0;line-height:1.55}
+.etiket{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.08em;color:var(--vurgu);margin-top:20px}
+.uyari{font-size:13px;background:var(--yuzey2);border:1px solid var(--cizgi);border-radius:12px;padding:10px 14px;color:var(--soluk);margin:10px 0}
+.metin{font-family:Charter,"Iowan Old Style",Georgia,Cambria,serif;font-size:17.5px;line-height:1.75}
+.metin p{margin:0 0 16px}
+.sekme{display:inline-flex;gap:4px;background:var(--yuzey2);border:1px solid var(--cizgi);border-radius:12px;padding:4px;margin:26px 0 16px}
+.sekme button{font:inherit;font-size:13.5px;background:none;border:none;padding:7px 14px;cursor:pointer;color:var(--soluk);border-radius:9px}
+.sekme button.aktif{background:var(--yuzey);color:var(--yazi);font-weight:650;box-shadow:var(--golge)}
+.claude{border:1px solid color-mix(in srgb,#d97757 35%,var(--cizgi));background:color-mix(in srgb,#d97757 6%,var(--yuzey));border-radius:14px;padding:14px 20px;margin-top:16px}
+.claude h4{margin:14px 0 4px}
+/* iskelet */
+.isk{background:linear-gradient(90deg,var(--yuzey2) 25%,var(--cizgi) 50%,var(--yuzey2) 75%);background-size:200% 100%;animation:isk 1.3s infinite;border-radius:10px}
+@keyframes isk{to{background-position:-200% 0}}
+.yukleniyor{color:var(--soluk);padding:30px 0;text-align:center;font-size:14px}
+.yukleniyor:before{content:"";display:inline-block;width:14px;height:14px;border:2px solid var(--soluk);border-top-color:transparent;border-radius:50%;animation:don .8s linear infinite;margin-right:8px;vertical-align:-2px}
+@keyframes don{to{transform:rotate(360deg)}}
+dialog{border:1px solid var(--cizgi);border-radius:20px;background:var(--yuzey);color:var(--yazi);max-width:500px;width:92%;padding:24px;box-shadow:var(--golge2)}
+dialog::backdrop{background:rgba(10,14,22,.5);backdrop-filter:blur(3px)}
+dialog label{display:block;margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--soluk)}
+dialog select{width:100%}
+.devam{display:flex;margin:26px auto}
+/* dokunmatik (iPhone / iPad): hover kaymaları yok, daha büyük dokunma alanı, odakta yakınlaştırma yok */
+@media (hover:none){.kart:hover,.btn:hover,select:hover{transform:none}.kart:hover{box-shadow:var(--golge);border-color:var(--cizgi)}.kart:hover:before{opacity:0}}
+@media (pointer:coarse){.arama input{font-size:16px}nav a{padding:11px 12px}.uye{padding:9px 0}.btn{padding:10px 14px}.btn.ikon{width:42px}}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+#okuyucu .ic{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+@media (max-width:900px){
+  #menuBtn{display:inline-flex}
+  .bosluk{display:none}
+  header{gap:8px}
+  nav{position:fixed;left:0;top:62px;z-index:25;background:var(--bg);transform:translateX(-102%);transition:transform .22s;box-shadow:var(--golge2)}
+  nav.acik{transform:none}
+  main{padding:16px}
+  .iki,.manset{grid-template-columns:1fr}
+  .manset .gorsel{min-height:200px}
+  .kumeler{grid-template-columns:1fr}
+  #durum,.gizle-m{display:none}
+  #okuyucu .ic{padding:20px 20px 60px}
+  .logo span{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="btn ikon" id="menuBtn" onclick="nav.classList.toggle('acik')" aria-label="Menü">☰</button>
+  <div class="logo" onclick="git({sayfa:'one'})"><img src="/static/ikon.png" alt=""><span>Gündem</span></div>
+  <select id="gunSec" title="Gün" class="gizle-m"></select>
+  <div class="arama"><input id="ara" placeholder="Haberlerde ara…" autocomplete="off"></div>
+  <div class="bosluk"></div>
+  <span id="durum"></span>
+  <button class="btn ikon" onclick="yenileIste()" title="Kaynakları şimdi yenile">⟳</button>
+  <button class="btn ikon" onclick="temaDegis()" title="Tema" id="temaBtn">◐</button>
+  <button class="btn ikon" onclick="ayarAc()" title="Ayarlar">⚙</button>
+</header>
+<div class="duzen">
+  <nav id="nav"></nav>
+  <main id="icerik"></main>
+</div>
+<div id="perde" onclick="okuyucuKapat()"></div>
+<div id="oynatici"><div class="oy-ic"><div class="oy-ust"><b id="oyBaslik"></b><button onclick="oynatKapat()" aria-label="Kapat">✕</button></div>
+ <div class="oy-video"><iframe id="oyIframe" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+ <div id="oySohbet"></div><div id="oyAlt" class="araclar"></div></div></div>
+<div id="radyoCubuk"><span class="rlogo" id="rLogo">📻</span>
+ <div class="rb" onclick="git({sayfa:'radyo'})" title="Radyo sayfasını aç"><b id="rAd"></b><span class="orj" id="rDurum"></span></div>
+ <button class="btn ikon gizle-dar" onclick="radyoKomsu(-1)" title="Önceki istasyon" aria-label="Önceki istasyon">⏮</button>
+ <button class="btn ikon ana" id="rOynat" onclick="radyoDugme()" aria-label="Çal / duraklat">▶</button>
+ <button class="btn ikon" onclick="radyoKomsu(1)" title="Sonraki istasyon" aria-label="Sonraki istasyon">⏭</button>
+ <button class="yildiz gizle-dar" id="rFav" onclick="radyoFav()" title="Favorilere ekle / çıkar">☆</button>
+ <input id="rSes" type="range" min="0" max="1" step="0.05" title="Ses" aria-label="Ses">
+ <select id="rUyku" title="Uyku zamanlayıcı: süre dolunca radyo kendiliğinden durur" onchange="radyoUyku(+this.value)"><option value="0">⏱</option><option value="15">15 dk</option><option value="30">30 dk</option><option value="45">45 dk</option><option value="60">60 dk</option><option value="90">90 dk</option></select>
+ <button class="btn ikon" onclick="radyoKapat()" title="Radyoyu kapat" aria-label="Radyoyu kapat">✕</button></div>
+<audio id="rAudio" preload="none"></audio>
+<aside id="okuyucu"><button class="kapat" onclick="okuyucuKapat()" aria-label="Kapat">✕</button><div class="ic" id="okIc"></div></aside>
+<dialog id="ayarDlg">
+  <h3 style="margin:0 0 4px;font-size:20px">Ayarlar</h3>
+  <div class="alt">Değişiklikler hemen geçerli olur.</div>
+  <label>"Claude ile detay" hangi hesapla çalışsın?</label>
+  <select id="aHesap"><option value="claude1">claude1 – ana hesap</option><option value="claude2">claude2 – yan hesap</option><option value="kapali">Kapalı (yalnız claude.ai bağlantısı)</option></select>
+  <label>Claude modeli</label>
+  <select id="aModel"><option value="haiku">Haiku – hızlı, en az kota</option><option value="sonnet">Sonnet – dengeli (önerilen)</option><option value="opus">Opus – en ayrıntılı, en çok kota</option></select>
+  <label>Kaynaklar kaç dakikada bir yenilensin?</label>
+  <select id="aDk"><option>10</option><option>20</option><option>30</option><option>60</option></select>
+  <label>Arşiv (gün)</label>
+  <select id="aArsiv"><option>7</option><option>14</option><option>30</option><option>90</option></select>
+  <div class="uyari" id="aLan" style="margin-top:16px"></div>
+  <details><summary class="alt" style="cursor:pointer">Şu an yanıt vermeyen kaynaklar</summary><div id="aHata" class="alt"></div></details>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+    <button class="btn" onclick="ayarDlg.close()">Vazgeç</button><button class="btn ana" onclick="ayarKaydet()">Kaydet</button>
+  </div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s), icerik=$('#icerik'), nav=$('#nav');
+let META=null, DURUM_ESKI='', GORUNUM={sayfa:'one'}, BUGUN=new Date().toLocaleDateString('sv-SE');
+const KAT_IK={siyaset:'🏛️',dunya:'🌍',ekonomi:'📈',spor:'⚽',bilim:'🔬',teknoloji:'💻',magazin:'🎭'};
+const kac=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bay=k=>!k||k==='INT'?'🌐':`<img class="bay" src="https://flagcdn.com/w40/${k.toLowerCase()}.png" alt="${k}">`;
+const katStil=k=>`style="--kat:var(--${k})"`;
+// Bilgisayarda Python sunucusuna sorar; mobil (bulut) sürümde aynı soruları hazır JSON dosyalarından yanıtlar.
+const STATIK=!!window.STATIK; let SURUM='';const _onb={};
+async function api(u,o){if(STATIK)return statikApi(u,o);const r=await fetch(u,o);return r.json()}
+function jget(p){if(!_onb[p])_onb[p]=fetch(p+'?v='+SURUM).then(r=>r.ok?r.json():null).catch(()=>null);return _onb[p]}
+// ana ekrandaki uygulama eski sayfayı bellekte/önbellekte tutabilir: yeni arayüz yayınlanınca kendini yeniler
+function kodDenetle(k){if(!k||!window.KOD||k===window.KOD||$('#oynatici')?.classList.contains('acik')||document.body.classList.contains('radyo-acik'))return;
+  const a='kod-'+k;try{if(sessionStorage.getItem(a))return;sessionStorage.setItem(a,'1')}catch(e){}
+  location.replace(location.pathname+'?k='+k)}
+document.addEventListener('visibilitychange',()=>{if(STATIK&&!document.hidden&&typeof metaYukle==='function')metaYukle().catch(()=>{})});
+const claudeLink=t=>'https://claude.ai/new?q='+encodeURIComponent(t.slice(0,1800));
+async function statikApi(u){
+  const url=new URL(u,location.href),p=url.searchParams,yol=url.pathname.replace(/^.*\/api\//,'');
+  if(yol==='meta'){const m=await fetch('data/meta.json',{cache:'no-store'}).then(r=>r.json());if(m.surum!==SURUM){SURUM=m.surum;for(const k in _onb)delete _onb[k]}kodDenetle(m.kod);return m}
+  if(yol==='haberler'){
+    let l=(await jget('data/haberler.json'))||[];const q=(p.get('ara')||'').toLocaleLowerCase('tr');
+    if(p.get('gun')&&!q)l=l.filter(h=>h.gun===p.get('gun'));
+    for(const k of ['kategori','ulke','gazete'])if(p.get(k))l=l.filter(h=>h[k]===p.get(k));
+    if(p.get('alan')==='TR')l=l.filter(h=>h.ulke==='TR');if(p.get('alan')==='_dis')l=l.filter(h=>h.ulke!=='TR');
+    if(q)l=l.filter(h=>((h.baslik||'')+' '+(h.baslik_tr||'')+' '+(h.aciklama_tr||'')).toLocaleLowerCase('tr').includes(q));
+    const s=+(p.get('sayfa')||0);return l.slice(s*60,s*60+60)}
+  if(yol==='one-cikanlar')return (await jget('data/one-'+(p.get('gun')||BUGUN)+'.json'))||(await jget('data/one-son.json'))||{genel:[],kategoriler:{},haber_sayisi:0};
+  if(yol==='x')return (await jget('data/x-'+(p.get('bolge')||'dunya')+'.json'))||{x:{hata:'Bu bölge mobil sürümde yok.',son:[],en_uzun:[]},google:[]};
+  if(yol==='konu'){const k=(await jget('data/konu-'+(XBOLGE||'dunya')+'.json'))||{};return k[p.get('q')]||{haberler:[]}}
+  if(yol==='canli')return (await jget('data/canli.json'))||{hata:'Canlı yayın listesi henüz hazır değil'};
+  if(yol==='yorumlar'){const k=(await jget('data/eksi.json'))||{};return k[p.get('eksi')?'eksi:'+p.get('eksi'):p.get('q')]||{entryler:[]}}
+  if(yol.startsWith('haber/')){const id=yol.slice(6),d=await jget('data/d/'+id+'.json');if(d)return d;
+    const h=((await jget('data/haberler.json'))||[]).find(x=>x.id===id);if(!h)return{hata:'Haber bulunamadı.'};
+    const t=h.aciklama_tr||h.aciklama||'';
+    return{haber:h,detay:{gercek_link:h.link,metin:h.aciklama||'',metin_tr:t,ozet_tr:t?[t]:[],tam:1,mobil:1},
+      claude_ai:claudeLink(`Şu haberi Türkçe detaylandır (arka plan, taraflar, önemi, Türkiye'ye etkisi): ${h.link}\nBaşlık: ${h.baslik}\nÖzet: ${t}`)}}
+  if(yol==='yenile'){location.reload();return{}}
+  return{hata:'Bu özellik mobil sürümde yok.'}}
+function once(ts){if(!ts)return'';const d=(Date.now()/1000-ts)/60;if(d<1)return'şimdi';if(d<60)return Math.round(d)+' dk önce';if(d<1440)return Math.round(d/60)+' sa önce';return new Date(ts*1000).toLocaleDateString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function gun(){return $('#gunSec').value||BUGUN}
+function iskelet(n=9){return `<div class="isk" style="height:34px;width:300px;margin-bottom:22px"></div><div class="izgara">${Array(n).fill('<div class="kart"><div class="isk" style="height:168px;border-radius:0"></div><div class="govde"><div class="isk" style="height:12px;width:40%"></div><div class="isk" style="height:18px"></div><div class="isk" style="height:18px;width:80%"></div></div></div>').join('')}</div>`}
+
+// ---------------- tema
+function temaUygula(){const t=localStorage.tema||'oto';document.documentElement.dataset.tema=t;$('#temaBtn').textContent={oto:'◐',acik:'☀',koyu:'☾'}[t];$('#temaBtn').title='Tema: '+{oto:'sisteme göre',acik:'açık',koyu:'koyu'}[t]}
+function temaDegis(){localStorage.tema={oto:'acik',acik:'koyu',koyu:'oto'}[localStorage.tema||'oto'];temaUygula()}
+temaUygula();
+
+async function metaYukle(){
+  META=await api('/api/meta?gun='+gun());
+  const gs=$('#gunSec'), sec=gs.value;
+  const gunler=[...new Set([BUGUN,...META.gunler])].sort().reverse();
+  gs.innerHTML=gunler.map(g=>`<option value="${g}">${g===BUGUN?'Bugün':new Date(g+'T12:00').toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'long'})}</option>`).join('');
+  gs.value=sec&&gunler.includes(sec)?sec:BUGUN;
+  navCiz(); durumCiz();
+}
+function navCiz(){
+  const a=(ik,ad,o,sag='')=>{const ak=JSON.stringify(o)===JSON.stringify(GORUNUM)?'aktif':'';return `<a class="${ak}" onclick='git(${JSON.stringify(o)})'><span class="ik">${ik}</span><span class="ad">${ad}</span>${sag!==''?`<small>${sag}</small>`:''}</a>`};
+  nav.innerHTML=a('⭐','Öne Çıkanlar',{sayfa:'one'})+a('𝕏','X Gündemi',{sayfa:'x'})+a('▶️','YouTube & Canlı',{sayfa:'yt'})+a('📻','Radyo',{sayfa:'radyo'})+a('⚡','Son Dakika',{sayfa:'liste'})
+   +'<h4>Kategoriler</h4>'+META.kategoriler.map(k=>a(KAT_IK[k.kod]||'•',k.ad,{sayfa:'liste',kategori:k.kod},k.sayi||'')).join('')
+   +'<h4>Ülkeler</h4>'+META.ulkeler.map(u=>a(bay(u.kod),u.ad,{sayfa:'liste',ulke:u.kod},u.sayi||'')).join('');
+}
+function durumCiz(){
+  const d=META.durum;let t=d.yenileniyor?'Kaynaklar çekiliyor…':d.son_yenileme?'Güncellendi '+once(d.son_yenileme):'';
+  if(d.ceviri_kuyruk>0)t+=META.ceviri_soguma>0?` · ${d.ceviri_kuyruk} başlık sırada`:` · ${d.ceviri_kuyruk} başlık çevriliyor`;
+  const calis=d.yenileniyor||(d.ceviri_kuyruk>0&&!META.ceviri_soguma);
+  $('#durum').innerHTML=`<span class="nokta ${calis?'calis':''}"></span><span>${t}</span>`;
+  $('#durum').title=META.ceviri_soguma>0?`Ücretsiz çeviri servisi ~${Math.ceil(META.ceviri_soguma/60)} dk dinleniyor; açtığınız haberler yine çevrilir.`:'';
+}
+function git(o){GORUNUM=o;nav.classList.remove('acik');navCiz();ciz();window.scrollTo({top:0})}
+function ciz(){({one:oneCiz,liste:listeCiz,x:xCiz,yt:ytCiz,radyo:radyoCiz})[GORUNUM.sayfa]()}
+
+function kart(h){
+  const cevrildi=h.dil!=='tr'&&h.baslik_tr;
+  const baslik=h.baslik_tr||h.baslik, acik=h.aciklama_tr??h.aciklama;
+  return `<article class="kart" ${katStil(h.kategori)} onclick="okuyucuAc('${h.id}')">
+   ${h.resim?`<div class="gorsel" style="background-image:url('${kac(h.resim)}')"></div>`:''}
+   <div class="govde"><div class="ust"><span>${bay(h.ulke)} <b>${kac(h.gazete)}</b></span><span class="cip">${kac(h.kategori_ad)}</span><span>${once(h.ts)}</span></div>
+   <h3>${kac(baslik)}</h3>${cevrildi?`<div class="orj">${kac(h.baslik)}</div>`:''}
+   ${acik?`<p>${kac(acik)}</p>`:''}${h.dil!=='tr'&&!h.baslik_tr?'<div class="orj">⏳ çeviri sırada…</div>':''}</div></article>`;
+}
+
+let SAYFA=0;
+async function listeCiz(ekle){
+  const o=GORUNUM; if(!ekle)SAYFA=0;
+  const p=new URLSearchParams({gun:gun(),sayfa:SAYFA});
+  ['kategori','ulke','gazete','alan'].forEach(k=>o[k]&&p.set(k,o[k]));
+  const q=$('#ara').value.trim(); if(q){p.set('ara',q);p.delete('gun')}
+  if(!ekle)icerik.innerHTML=iskelet();
+  const liste=await api('/api/haberler?'+p);
+  let baslik='⚡ Son Dakika', alt='Bütün kaynaklardan en yeni haberler';
+  if(o.kategori){const k=META.kategoriler.find(k=>k.kod===o.kategori);baslik=(KAT_IK[k.kod]||'')+' '+k.ad;alt='Yurtta ve dünyada, en yeniden eskiye'}
+  let filtre='';
+  if(o.ulke){const u=META.ulkeler.find(x=>x.kod===o.ulke);baslik=bay(u.kod)+' '+u.ad;alt=u.gazeteler.length+' gazete / ajans';
+    filtre=`<div class="filtre"><button class="btn ${!o.gazete?'aktif':''}" onclick='git(${JSON.stringify({sayfa:'liste',ulke:o.ulke})})'>Hepsi</button>`+
+      u.gazeteler.map(g=>`<button class="btn ${o.gazete===g?'aktif':''}" onclick='git(${JSON.stringify({sayfa:'liste',ulke:o.ulke,gazete:g})})'>${kac(g)}</button>`).join('')+'</div>';}
+  if(o.kategori&&!o.ulke){filtre=`<div class="filtre">`+[['','Hepsi'],['TR','🇹🇷 Yurt içi'],['_dis','🌐 Dünya basını']].map(([k,ad])=>`<button class="btn ${(o.alan||'')===k?'aktif':''}" onclick='git(${JSON.stringify({...o,alan:k})})'>${ad}</button>`).join('')+'</div>'}
+  if(q)baslik=`“${kac(q)}”`,alt='Bütün arşivde arama sonuçları';
+  const html=liste.map(kart).join('');
+  if(ekle){$('#izg').insertAdjacentHTML('beforeend',html);}
+  else icerik.innerHTML=`<div class="sayfa-bas"><div><h2>${baslik}</h2><div class="alt">${kac(alt)}</div></div></div>${filtre}`+(liste.length?`<div class="izgara" id="izg">${html}</div>`:'<div class="panel bos">Bu seçimde haber yok.<br><small>İlk açılışta kaynakların çekilmesi 1–2 dakika sürer.</small></div>');
+  $('#devamBtn')?.remove();
+  if(liste.length===60)icerik.insertAdjacentHTML('beforeend','<button class="btn devam" id="devamBtn" onclick="SAYFA++;listeCiz(true)">Daha fazla göster</button>');
+}
+
+function kumeUst(k){const ulk=[...new Set(k.haberler.map(h=>h.ulke))];
+  return `<div class="ust"><span class="rozet">● ${k.gazete_sayisi} kaynak</span><span>${ulk.slice(0,9).map(bay).join(' ')}${ulk.length>9?' +'+(ulk.length-9):''}</span><span class="cip" ${katStil(k.kategori)}>${kac(k.temsil.kategori_ad)}</span></div>`}
+function uyeler(k,n){return k.haberler.slice(0,n).map(h=>`<div class="uye" onclick="okuyucuAc('${h.id}')"><b>${bay(h.ulke)} ${kac(h.gazete)}</b><span>${kac(h.baslik_tr||h.baslik)}</span></div>`).join('')}
+function kumeCiz(k){const t=k.temsil;
+  return `<div class="kume">${kumeUst(k)}<h3 onclick="okuyucuAc('${t.id}')">${kac(t.baslik_tr||t.baslik)}</h3>
+   ${(t.aciklama_tr||t.aciklama)?`<div class="alt" style="margin:0 0 6px">${kac(t.aciklama_tr||t.aciklama)}</div>`:''}${uyeler(k,5)}</div>`}
+function mansetCiz(k){const t=k.temsil, r=(k.haberler.find(h=>h.resim)||{}).resim;
+  return `<section class="manset">${r?`<div class="gorsel" style="background-image:url('${kac(r)}')" onclick="okuyucuAc('${t.id}')"></div>`:''}
+   <div class="ic" ${r?'':'style="grid-column:1/-1"'}>${kumeUst(k)}<h3 onclick="okuyucuAc('${t.id}')">${kac(t.baslik_tr||t.baslik)}</h3>
+   ${(t.aciklama_tr||t.aciklama)?`<div class="alt">${kac(t.aciklama_tr||t.aciklama)}</div>`:''}${uyeler(k,4)}</div></section>`}
+async function oneCiz(){
+  icerik.innerHTML=`<div class="isk" style="height:34px;width:380px;margin-bottom:22px"></div><div class="isk" style="height:320px;border-radius:22px;margin-bottom:22px"></div><div class="kumeler">${'<div class="isk" style="height:220px;border-radius:16px"></div>'.repeat(4)}</div>`;
+  const v=await api('/api/one-cikanlar?gun='+gun());
+  const bugun=gun()===BUGUN;
+  let h=`<div class="sayfa-bas"><div><h2>${bugun?'Bugün dünyada en çok yazılanlar':'O gün en çok yazılanlar'}</h2><div class="alt">${v.haber_sayisi.toLocaleString('tr-TR')} haber tarandı · aynı olayı kaç farklı gazete yazdıysa o kadar üstte</div></div></div>`;
+  if(!v.genel.length)h+='<div class="panel bos">Henüz yeterli haber yok; kaynaklar çekiliyor, birazdan kendiliğinden dolar.</div>';
+  else h+=mansetCiz(v.genel[0])+`<div class="kumeler">${v.genel.slice(1).map(kumeCiz).join('')}</div>`;
+  for(const k of META.kategoriler){const l=v.kategoriler[k.kod];if(l&&l.length)h+=`<div class="bolum" ${katStil(k.kod)}>${KAT_IK[k.kod]||''} ${k.ad}</div><div class="kumeler">`+l.map(kumeCiz).join('')+'</div>'}
+  icerik.innerHTML=h;
+}
+
+// ---------------- X gündemi
+let XBOLGE='turkey', XLIST=[];
+const TRBOLGE=()=>['turkey','istanbul','ankara','izmir'].includes(XBOLGE);
+async function xCiz(){
+  icerik.innerHTML=`<div class="isk" style="height:34px;width:300px;margin-bottom:22px"></div><div class="iki"><div class="isk" style="height:600px;border-radius:16px"></div><div class="isk" style="height:300px;border-radius:16px"></div></div>`;
+  const v=await api('/api/x?bolge='+encodeURIComponent(XBOLGE));
+  const bs=Object.entries(META.x_bolgeler).map(([k,a])=>`<option value="${k}" ${k===XBOLGE?'selected':''}>${a}</option>`).join('');
+  XLIST=[];
+  const sec=(o)=>{XLIST.push(o);return `onclick="konuAc(this,${XLIST.length-1})"`};
+  const x=v.x, sat=(t,i)=>`<div class="sat" ${sec({q:t.ad})}><span class="no">${i+1}</span><span class="ad">${kac(t.ad)}</span><span class="ek">${t.sayi_yazi?'<b>'+t.sayi_yazi+'</b> gönderi<br>':''}${t.saat?t.saat+' saattir':''}</span></div>`;
+  const eksi=v.eksi||[];
+  icerik.innerHTML=`<div class="sayfa-bas"><div><h2>𝕏 Gündem</h2><div class="alt">Bir başlığa dokunun: haberler, Ekşi Sözlük yorumları, Bluesky gönderileri ve X'te video / canlı yayın düğmeleri açılır.</div></div><select onchange="XBOLGE=this.value;xCiz()">${bs}</select></div>
+   <form class="yt-ara" onsubmit="xProfil('son','#xAra');return false"><input id="xAra" type="search" enterkeyhint="search" placeholder="𝕏'te ara: konu, kişi, hesap (@kullanıcı)…" autocapitalize="off">
+    <button class="btn ana">💬 Gönderiler</button><button type="button" class="btn" onclick="xProfil('video','#xAra')">▶️ Videolar</button><button type="button" class="btn" onclick="xProfil('kisi','#xAra')">👤 Hesaplar</button>
+    <button type="button" class="btn" onclick="xProfil('profil','#xAra')">@ Profili aç</button><button type="button" class="btn" onclick="xProfil('ana')">🏠 X ana sayfa</button>
+    <button type="button" class="btn" onclick="const v=$('#xAra').value.trim();if(!v)return $('#xAra').focus();git({sayfa:'yt',q:v.replace(/^@/,''),tur:'video'})">📺 Burada izle (YouTube)</button></form>
+   ${x.hata?`<div class="uyari">X gündemi alınamadı: ${kac(x.hata)}</div>`:''}
+   <div class="iki"><div><div class="bolum" style="margin-top:0">Şu an X'te</div><div class="liste">${x.son.map(sat).join('')}</div>
+     <div class="bolum">Son 24 saatin en kalıcıları</div><div class="liste">${x.en_uzun.slice(0,15).map((t,i)=>sat(t,i)).join('')}</div></div>
+   <div><div id="konuPanel" class="panel bos">👈 Soldan bir gündem başlığı seçin.<br><small>Neden gündemde olduğunu, ne yorum yapıldığını görün; X'te videolarını izleyin.</small></div>
+     ${eksi.length?`<div class="bolum">Ekşi Sözlük gündemi</div><div class="liste">${eksi.slice(0,25).map((e,i)=>`<div class="sat" ${sec({q:e.ad,eksi:e.eksi})}><span class="no">${i+1}</span><span class="ad">${kac(e.ad)}</span><span class="ek">${e.sayi_yazi?'<b>'+kac(e.sayi_yazi)+'</b> entry':''}</span></div>`).join('')}</div>`:''}
+     <div class="bolum">Google'da en çok aranan</div><div class="liste">${v.google.map((g,i)=>`<div class="sat" ${sec({q:g.ad})}><span class="no">${i+1}</span><span class="ad">${kac(g.ad)}${g.haber[0]?`<div class="orj">${kac(g.haber[0].baslik)}</div>`:''}</span><span class="ek">${kac(g.trafik)}</span></div>`).join('')}</div></div></div>`;
+}
+// X: telefonda/tablette doğrudan X uygulaması, bilgisayarda x.com (giriş yapılmış tarayıcı)
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// X arama kutusuna kod (OR, filter:) yazılmasın: sorgu sade, tür X'in kendi sekmesiyle (f=live/media/user) seçilir.
+// twitter:// bağlantıları X uygulamasında artık ana sayfaya düşüyor; x.com bağlantısı iPhone'da X uygulamasını doğru sayfada açar.
+const XTUR={son:['💬 Son gönderiler','','live'],video:['▶️ Videolar','','media'],canli:['🔴 Canlı yayınlar',' canlı','live'],spaces:['🎙️ Sohbet odaları',' filter:spaces','live'],kisi:['👤 Hesaplar','','user']};
+function xWeb(q,t){const [,ek,f]=XTUR[t];return 'https://x.com/search?q='+encodeURIComponent(q+ek)+'&src=typed_query&f='+f}
+function xAc(u){window.open(u,'_blank')}
+function xDugmeler(q){
+  return `<div class="araclar xdug">${['son','video','canli','spaces'].map(t=>`<a class="btn${t==='video'?' ana':''}" href="${xWeb(q,t)}" target="_blank">${XTUR[t][0]}</a>`).join('')}</div>
+   <div class="orj" style="margin:-8px 0 10px">X uygulamasında (yoksa tarayıcıda) açılır. X gönderileri girişsiz başka uygulamaya verilmediği için burada değil X'te görünür; aynı konunun videolarını aşağıdaki 🔴 Canlı / Video sekmesinde burada izleyebilirsiniz.</div>`}
+let KONU=null;
+async function konuAc(el,i){
+  const o=XLIST[i], q=o.q;
+  document.querySelectorAll('.sat.sec').forEach(s=>s.classList.remove('sec'));el.classList.add('sec');
+  // dar ekranda (telefon / tablet dikey) panel listenin altında kalıyordu: tam ekran çekmecede aç
+  const dar=matchMedia('(max-width:900px)').matches;
+  let p;
+  if(dar){$('#perde').classList.add('acik');$('#okuyucu').classList.add('acik');$('#okuyucu').scrollTop=0;p=$('#okIc');p.className='ic'}
+  else{p=$('#konuPanel');p.className='panel';p.scrollTop=0}
+  const dil=TRBOLGE()?'tr':'en';
+  KONU={q,o,dil,v:null,yorum:null,bsky:null,yt:null,sekme:o.eksi?'eksi':'haber'};
+  p.innerHTML=`<h3 style="margin:${dar?'34px':'0'} 0 4px;font-size:${dar?24:20}px;line-height:1.25">${kac(q)}</h3>
+   ${xDugmeler(q)}
+   <div class="araclar" style="margin-top:0"><button class="btn" onclick="konuClaude()">✦ Neden gündemde?</button></div><div id="konuClaude"></div>
+   <div class="sekme" id="konuSekme" style="margin:12px 0 6px">
+    <button data-s="haber" onclick="konuSekme('haber')">📰 Haberler <span id="nHaber"></span></button>
+    <button data-s="eksi" onclick="konuSekme('eksi')">💬 Ekşi <span id="nEksi"></span></button>
+    <button data-s="bsky" onclick="konuSekme('bsky')">🦋 Bluesky <span id="nBsky"></span></button>
+    <button data-s="canli" onclick="konuSekme('canli')">🔴 Canlı / Video <span id="nCanli"></span></button></div>
+   <div id="konuIc"><div class="yukleniyor">Yükleniyor…</div></div>`;
+  konuSekme(KONU.sekme);
+  const ben=KONU;
+  api(`/api/konu?q=${encodeURIComponent(q)}&dil=${dil}`).then(v=>{if(KONU!==ben)return;ben.v=v||{haberler:[]};sayiYaz();if(ben.sekme==='haber')konuSekme('haber')});
+  api(`/api/yorumlar?q=${encodeURIComponent(q)}&eksi=${encodeURIComponent(o.eksi||'')}`).then(v=>{if(KONU!==ben)return;ben.yorum=v||{entryler:[]};sayiYaz();if(ben.sekme==='eksi')konuSekme('eksi')});
+  ytKonu(q).then(v=>{if(KONU!==ben)return;ben.yt=v;sayiYaz();if(ben.sekme==='canli')konuSekme('canli')});
+  bskyAra(q,dil).then(v=>{if(KONU!==ben)return;ben.bsky=v;sayiYaz();if(ben.sekme==='bsky')konuSekme('bsky')});
+}
+function sayiYaz(){const s=(id,n)=>{const e=$('#'+id);if(e)e.textContent=n==null?'':'('+n+')'};
+  s('nHaber',KONU.v?(KONU.v.haberler||[]).length:null);s('nEksi',KONU.yorum?KONU.yorum.entryler.length:null);s('nBsky',KONU.bsky?KONU.bsky.length:null);s('nCanli',KONU.yt?KONU.yt.canli.length+KONU.yt.bugun.length:null)}
+function konuSekme(t){
+  KONU.sekme=t;document.querySelectorAll('#konuSekme button').forEach(b=>b.classList.toggle('aktif',b.dataset.s===t));
+  const k=$('#konuIc');if(!k)return;const q=KONU.q;
+  if(t==='haber'){const l=(KONU.v||{}).haberler||[];
+    k.innerHTML=l.length?l.map((h,i)=>`<div class="uye" onclick="disOku(${i})"><b>${kac(h.kaynak)}</b><span>${kac(h.baslik)} <small class="orj">${once(h.ts)}</small></span></div>`).join(''):
+      `<div class="alt" style="padding:14px 0">${!KONU.v?'Haberler aranıyor…':'Bu başlık için haber bulunamadı (çoğunlukla kampanya etiketi ya da sohbet konusu). Yorumlar için Ekşi / Bluesky sekmesine, videolar için X düğmelerine bakın.'}</div>`}
+  if(t==='eksi'){const y=KONU.yorum;
+    if(!y){k.innerHTML='<div class="yukleniyor">Ekşi Sözlük\'te aranıyor…</div>';return}
+    if(!y.entryler.length){k.innerHTML=`<div class="alt" style="padding:14px 0">${y.hata?'Ekşi Sözlük\'e şu an ulaşılamadı.':STATIK&&!y.baslik?'Ekşi Sözlük yorumları telefonda hazırlanamıyor (Ekşi, telefon sürümünü hazırlayan sunucuyu engelliyor); bilgisayardaki uygulamada görünür.':'Ekşi Sözlük\'te bu başlık bulunamadı.'} <a href="https://eksisozluk.com/?q=${encodeURIComponent(q.replace(/^#/,''))}" target="_blank">Ekşi'de ara ↗</a></div>`;return}
+    k.innerHTML=`<div class="orj" style="margin:6px 0 4px">Ekşi başlığı: <a href="${kac(y.link)}" target="_blank"><b>${kac(y.baslik)}</b> ↗</a> · ${y.tur==='populer'?'bugünün popüler entry\'leri':'en son yazılanlar'}</div>`+
+      y.entryler.map(e=>`<div class="gonderi"><p>${kac(e.metin)}</p><div class="kim"><b>${kac(e.yazar)}</b> · ${kac(e.tarih)}${e.fav?` · ♥ ${e.fav}`:''}</div></div>`).join('')}
+  if(t==='canli'){const y=KONU.yt,w=q.replace(/^#/,'');
+    if(!y){k.innerHTML='<div class="yukleniyor">YouTube\'da canlı yayın ve video aranıyor…</div>';return}
+    YT_KONU_Q=w;
+    k.innerHTML=`<div class="orj" style="margin:6px 0">Dokununca burada oynar. X'in kendi canlıları için yukarıdaki 🔴 düğmesi X uygulamasını açar.</div>
+     <div class="bolum" style="margin-top:8px">🔴 Şu an canlı</div>${y.canli.length?vIzgara(y.canli):'<div class="alt">Bu başlıkla ilgili canlı yayın yok.</div>'}
+     <div class="bolum">Bugünün videoları</div>${y.bugun.length?vIzgara(y.bugun):'<div class="alt">Video bulunamadı.</div>'}
+     <div class="araclar"><button class="btn" onclick="okuyucuKapat();git({sayfa:'yt',q:YT_KONU_Q,tur:'video'})">▶️ YouTube bölümünde daha fazla</button></div>`;return}
+  if(t==='bsky'){const l=KONU.bsky;
+    if(!l){k.innerHTML='<div class="yukleniyor">Bluesky\'da aranıyor…</div>';return}
+    k.innerHTML=l.length?l.map(g=>`<div class="gonderi"><div class="kim">${g.avatar?`<img class="av" src="${kac(g.avatar)}" loading="lazy">`:''}<b>${kac(g.ad)}</b> @${kac(g.handle)} · ${once(g.ts)}</div><p>${kac(g.metin)}</p>
+      ${g.resim?`<a href="${kac(g.link)}" target="_blank" class="medya"><img src="${kac(g.resim)}" loading="lazy">${g.video?'<span class="oynat">▶</span>':''}</a>`:''}
+      <div class="kim"><a href="${kac(g.link)}" target="_blank">Bluesky'da aç ↗</a>${g.begeni?` · ♥ ${g.begeni}`:''}${g.yanit?` · 💬 ${g.yanit}`:''}</div></div>`).join(''):
+      '<div class="alt" style="padding:14px 0">Bluesky\'da son günlerde bu başlıkla gönderi yok.</div>'}
+}
+const kelimeler=q=>q.replace(/^#/,'').replace(/([a-zçğıöşü])([A-ZÇĞİÖŞÜ])/g,'$1 $2').toLocaleLowerCase('tr').split(/\s+/).filter(k=>k.length>=3);
+async function ytKonu(q){const w=q.replace(/^#/,''),kel=kelimeler(q);let h=null;
+  if(STATIK){const d=(await jget('data/yt-konu.json'))||{};h=d[q]}
+  if(!h){const [c,b]=await Promise.all([ytAraVeri(w,'canli').catch(()=>[]),ytAraVeri(w,'bugun').catch(()=>[])]);h={canli:c,bugun:b}}
+  const ilgili=o=>!kel.length||kel.some(k=>(o.baslik||'').toLocaleLowerCase('tr').includes(k));
+  return{canli:(h.canli||[]).filter(ilgili),bugun:(h.bugun||[]).slice(0,12)}}
+async function bskyAra(q,dil){
+  const once3=new Date(Date.now()-3*864e5).toISOString();
+  const al=async(prm)=>{try{const r=await fetch('https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?'+new URLSearchParams(prm));if(!r.ok)return[];return (await r.json()).posts||[]}catch(e){return[]}};
+  const temel={q:q.replace(/^#/,''),limit:30,sort:'top',since:once3};if(dil==='tr')temel.lang='tr';
+  let l=await al(temel);if(l.length<3){const t={...temel};delete t.since;t.sort='latest';l=l.concat(await al(t))}
+  const gor=new Set();
+  return l.filter(p=>!gor.has(p.uri)&&gor.add(p.uri)).map(p=>{const e=p.embed||{},m=e.media||e;
+    const resim=(m.images&&m.images[0]&&m.images[0].thumb)||m.thumbnail||(m.external&&m.external.thumb)||'';
+    return{ad:p.author.displayName||p.author.handle,handle:p.author.handle,avatar:p.author.avatar,metin:(p.record&&p.record.text)||'',
+      ts:Date.parse(p.indexedAt)/1000,begeni:p.likeCount,yanit:p.replyCount,resim,video:/video/.test(m.$type||''),
+      link:`https://bsky.app/profile/${p.author.handle}/post/${p.uri.split('/').pop()}`}}).slice(0,30)}
+async function disOku(i){const h=KONU.v.haberler[i];if(STATIK){window.open(h.link,'_blank');return}const r=await api('/api/oku',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link:h.link,baslik:h.baslik,kaynak:h.kaynak,ts:h.ts,dil:KONU.dil})});okuyucuAc(r.id)}
+async function konuClaude(){
+  const hb=((KONU.v||{}).haberler||[]), ey=((KONU.yorum||{}).entryler||[]).slice(0,6).map(e=>e.metin.slice(0,200));
+  if(STATIK){window.open(claudeLink(`X'te (Twitter) şu an gündemde olan konu: "${KONU.q}". İlgili haber başlıkları:\n- ${hb.slice(0,12).map(h=>h.baslik+' ('+h.kaynak+')').join('\n- ')}${ey.length?`\n\nEkşi Sözlük'ten birkaç yorum:\n- ${ey.join('\n- ')}`:''}\n\nTürkçe, kısa ve tarafsız açıkla: bu konu ne, neden gündemde, ne tartışılıyor, doğrulanmamış noktalar neler.`),'_blank');return}
+  const k=$('#konuClaude');k.innerHTML='<div class="claude yukleniyor">Claude düşünüyor (20–60 sn)…</div>';
+  const r=await api('/api/konu-claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:KONU.q,basliklar:hb.map(h=>h.baslik+' ('+h.kaynak+')').concat(ey.map(e=>'[Ekşi yorumu] '+e))})});
+  k.innerHTML=r.cevap?`<div class="claude">${md(r.cevap)}</div>`:`<div class="uyari">${kac(r.hata)}<br><a href="${r.claude_ai}" target="_blank">claude.ai'de aç →</a></div>`;
+}
+
+let YT_KONU_Q='';// ---------------- YouTube & Canlı (arama, kanal sayfası, uygulama içi oynatıcı)
+const KAYIT=[];const kay=o=>(KAYIT.push(o),KAYIT.length-1);
+const PIPED_VARSAYILAN=['https://api.piped.private.coffee','https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://api.piped.yt'];
+async function piped(yol){
+  const l=(await jget('data/piped.json'))||PIPED_VARSAYILAN;
+  for(const a of l){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);const r=await fetch(a+yol,{signal:c.signal});clearTimeout(t);if(r.ok)return await r.json()}catch(e){}}
+  throw new Error('YouTube arama sunucusuna ulaşılamadı')}
+const sayiK=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','').replace('.',',')+' Mn':n>=1e3?(n/1e3).toFixed(1).replace('.0','').replace('.',',')+' B':String(n);
+const sureY=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${ss}`:`${m}:${ss}`};
+function pVideo(i){const id=(i.url||'').split('v=')[1]||'';const c=i.duration===-1;
+  return{tip:'video',id,baslik:i.title||'',kanal:i.uploaderName||'',kanal_id:(i.uploaderUrl||'').split('/channel/')[1]||'',resim:`https://i.ytimg.com/vi/${id}/mqdefault.jpg`,canli:c,
+    sure:i.duration>0?sureY(i.duration):'',izlenme:i.views>0?sayiK(i.views)+(c?' kişi izliyor':' görüntüleme'):'',zaman:c?'':(i.uploadedDate||''),ts:i.uploaded}}
+function pKanal(i){return{tip:'kanal',kanal_id:(i.url||'').split('/channel/')[1]||'',ad:i.name||'',resim:i.thumbnail||'',abone:i.subscribers>0?sayiK(i.subscribers)+' abone':'',handle:'',aciklama:i.description||''}}
+async function ytAraVeri(q,tur){
+  if(!STATIK){const r=await api(`/api/yt?q=${encodeURIComponent(q)}&tur=${tur}`);if(r.hata&&!r.sonuc.length)throw new Error(r.hata);return r.sonuc}
+  if(tur==='kanal'){const d=await piped('/search?q='+encodeURIComponent(q)+'&filter=channels');return (d.items||[]).filter(i=>i.type==='channel').map(pKanal)}
+  let l=((await piped('/search?q='+encodeURIComponent(q)+'&filter=videos')).items||[]).filter(i=>i.type==='stream').map(pVideo);
+  if(tur==='canli'){l=l.filter(o=>o.canli);if(l.length<3)try{l=l.concat(((await piped('/search?q='+encodeURIComponent(q+' canlı')+'&filter=videos')).items||[]).filter(i=>i.duration===-1).map(pVideo))}catch(e){}}
+  if(tur==='bugun'){const b=l.filter(o=>o.canli||(o.ts&&Date.now()-o.ts<864e5));if(b.length)l=b}
+  const g=new Set();return l.filter(o=>!g.has(o.id)&&g.add(o.id))}
+async function ytKanalVeri(cid){
+  if(!STATIK)return api('/api/yt/kanal?id='+encodeURIComponent(cid));
+  const h=await jget('data/ytk/'+cid+'.json');if(h)return h;
+  try{const d=await piped('/channel/'+cid);let vl=(d.relatedStreams||[]).map(pVideo),yl=[];
+    if(!vl.length&&d.name){try{const a=((await piped('/search?q='+encodeURIComponent(d.name)+'&filter=videos')).items||[]).filter(i=>i.type==='stream'&&(i.uploaderUrl||'').endsWith(cid)).map(pVideo);yl=a.filter(o=>o.canli);vl=a.filter(o=>!o.canli)}catch(e){}}
+    return{kanal_id:cid,ad:d.name,resim:d.avatarUrl,aciklama:(d.description||'').slice(0,300),canli:yl[0]||null,yayinlar:yl,videolar:vl}}
+  catch(e){return{kanal_id:cid,ad:'',yayinlar:[],videolar:[],hata:e.message}}}
+function vKart(o){return `<div class="vk" onclick="oynat(${kay(o)})"><div class="vg" style="background-image:url('${kac(o.resim)}')">${o.canli?'<span class="canli-r">● CANLI</span>':o.sure?`<span class="sure">${kac(o.sure)}</span>`:''}<span class="oynat">▶</span></div>
+  <div class="vb">${kac(o.baslik)}</div><div class="vk-alt">${o.kanal?(o.kanal_id?`<a onclick="event.stopPropagation();kanalAc('${kac(o.kanal_id)}')">${kac(o.kanal)}</a>`:`<span>${kac(o.kanal)}</span>`):''}${o.izlenme?`<span>${kac(o.izlenme)}</span>`:''}${o.zaman?`<span>${kac(o.zaman)}</span>`:''}</div></div>`}
+function kKart(o){return `<div class="kk" onclick="kanalAc('${kac(o.kanal_id)}')">${o.resim?`<img src="${kac(o.resim)}" loading="lazy">`:'<span class="kk-bos">▶</span>'}<div><b>${kac(o.ad)}</b><div class="orj">${kac([o.handle,o.abone].filter(Boolean).join(' · '))}</div></div></div>`}
+const vSira=l=>`<div class="vsira">${l.map(vKart).join('')}</div>`, vIzgara=l=>`<div class="vizgara">${l.map(vKart).join('')}</div>`;
+function oynat(i){const o=typeof i==='number'?KAYIT[i]:i;if(R.ist&&!rA.paused)rA.pause();
+  const ek='autoplay=1&playsinline=1&rel=0&modestbranding=1';
+  const src=o.liste?`https://www.youtube.com/embed/videoseries?list=UU${o.kanal_id.slice(2)}&playsinline=1&rel=0`:o.kanalCanli?`https://www.youtube.com/embed/live_stream?channel=${o.kanal_id}&${ek}`:`https://www.youtube.com/embed/${o.id}?${ek}`;
+  const yt=o.liste?`https://www.youtube.com/channel/${o.kanal_id}/videos`:o.kanalCanli?`https://www.youtube.com/channel/${o.kanal_id}/live`:`https://www.youtube.com/watch?v=${o.id}`;
+  $('#oyIframe').src=src;$('#oyBaslik').textContent=o.baslik||o.kanal||'';$('#oySohbet').innerHTML='';
+  $('#oyAlt').innerHTML=`<a class="btn" href="${yt}" target="_blank">YouTube'da aç ↗</a>${o.kanal_id?`<button class="btn" onclick="oynatKapat();kanalAc('${kac(o.kanal_id)}')">📺 ${kac(o.kanal||'Kanal')}</button>`:''}${o.canli&&o.id?`<button class="btn" onclick="oySohbet('${o.id}')">💬 Canlı sohbet</button>`:''}`;
+  $('#oynatici').classList.add('acik')}
+function oySohbet(id){const k=$('#oySohbet');if(k.innerHTML){k.innerHTML='';return}
+  k.innerHTML=`<iframe src="https://www.youtube.com/live_chat?v=${id}&embed_domain=${location.hostname}"></iframe><div class="orj" style="padding:4px 14px">Sohbet görünmüyorsa: <a href="https://www.youtube.com/live_chat?v=${id}" target="_blank">ayrı pencerede aç ↗</a> · yazmak için YouTube'a giriş gerekir.</div>`}
+function oynatKapat(){$('#oynatici').classList.remove('acik');$('#oyIframe').src='about:blank';$('#oySohbet').innerHTML=''}
+async function kanalAc(cid){if(!cid)return;
+  $('#perde').classList.add('acik');$('#okuyucu').classList.add('acik');$('#okuyucu').scrollTop=0;const p=$('#okIc');
+  p.innerHTML='<div class="yukleniyor" style="margin-top:40px">Kanal açılıyor…</div>';
+  const v=await ytKanalVeri(cid);
+  p.innerHTML=`<div class="kanal-bas">${v.resim?`<img src="${kac(v.resim)}">`:''}<div><h1 style="margin:0">${kac(v.ad||'Kanal')}</h1>${v.aciklama?`<div class="orj">${kac(v.aciklama.slice(0,160))}</div>`:''}</div></div>
+   <div class="araclar">${v.canli?`<button class="btn ana" onclick="oynat(${kay(v.canli)})">🔴 Şu an canlı: izle</button>`:`<button class="btn" onclick="oynat(${kay({kanalCanli:1,kanal_id:cid,kanal:v.ad,baslik:(v.ad||'')+' canlı'})})">🔴 Canlı yayını dene</button>`}
+    <button class="btn" onclick="oynat(${kay({liste:1,kanal_id:cid,kanal:v.ad,baslik:(v.ad||'')+' · tüm videolar'})})">▶️ Tüm videoları oynat</button>
+    <a class="btn" href="https://www.youtube.com/channel/${cid}" target="_blank">YouTube'da aç ↗</a></div>
+   ${v.yayinlar&&v.yayinlar.length?`<div class="bolum">🔴 Canlı ve geçmiş yayınlar</div>${vIzgara(v.yayinlar)}`:''}
+   ${v.videolar&&v.videolar.length?`<div class="bolum">Son videolar</div>${vIzgara(v.videolar)}`:''}
+   ${!(v.yayinlar||[]).length&&!(v.videolar||[]).length?`<div class="alt" style="padding:14px 0">${v.hata?kac(v.hata)+'. ':''}Video listesi alınamadı; yukarıdaki düğmelerle kanalın canlı yayınını ya da tüm videolarını oynatıcıda izleyebilirsiniz.</div>`:''}`}
+let YT_SON=null;
+async function ytCiz(){
+  const q0=GORUNUM.q||'', t0=GORUNUM.tur||'video';
+  icerik.innerHTML=`<div class="sayfa-bas"><div><h2>▶️ YouTube & Canlı</h2><div class="alt">Spor, sohbet, haber canlı yayınları; arayın, kanala girin, dokunun burada izleyin.</div></div></div>
+   <form class="yt-ara" onsubmit="ytAra();return false"><input id="ytQ" type="search" enterkeyhint="search" placeholder="YouTube'da ara: kanal, kişi, maç, konu…" value="${kac(q0)}">
+    <select id="ytTur"><option value="video">▶️ Videolar</option><option value="canli">🔴 Canlı yayınlar</option><option value="kanal">👤 Kanallar / kişiler</option><option value="bugun">🕒 Bugün yüklenenler</option></select><button class="btn ana">Ara</button></form>
+   <form class="yt-ara" onsubmit="xProfil('profil');return false"><input id="xKul" placeholder="𝕏'te kişi ya da konu (ör. trthaber)" autocapitalize="off">
+    <button class="btn">𝕏 Profili aç</button><button type="button" class="btn" onclick="xProfil('kisi')">👤 Hesap ara</button><button type="button" class="btn" onclick="xProfil('spaces')">🎙️ Sohbet odaları</button></form>
+   <div id="ytCipler"></div><div id="ytSonuc"></div><div id="ytBolum"><div class="isk" style="height:200px;border-radius:16px;margin-top:20px"></div></div>`;
+  $('#ytTur').value=t0;
+  if(q0)ytAra();
+  api('/api/x?bolge=turkey').then(v=>{const l=((v.x||{}).son||[]).slice(0,14);if(l.length&&$('#ytCipler'))$('#ytCipler').innerHTML=`<div class="cipler"><span class="orj">X gündeminde ara:</span>${l.map(t=>`<button class="cip-b" onclick="$('#ytQ').value=this.textContent.replace(/^#/,'');$('#ytTur').value='canli';ytAra()">${kac(t.ad)}</button>`).join('')}</div>`}).catch(()=>{});
+  let v=await api('/api/canli');
+  if(STATIK){v=v||{};const taze=async(sorgular)=>{let l=[];for(const s of sorgular){try{l=l.concat(await ytAraVeri(s,'canli'))}catch(e){}}const g=new Set();return l.filter(o=>!g.has(o.id)&&g.add(o.id))};
+    const [sp,so]=await Promise.all([taze(['canlı maç yorumu','spor canlı yayın']),taze(['canlı sohbet gündem','canlı yayın sohbet'])]);
+    if(sp.length)v.spor=(v.spor||[]).filter(o=>(v.kanallar?.spor_kanal||[]).some(k=>k.kanal_id===o.kanal_id)).concat(sp);if(so.length)v.sohbet=so}
+  YT_SON=v;const b=$('#ytBolum');if(!b)return;
+  if(!v||v.hata){b.innerHTML=`<div class="uyari">Canlı yayın listesi alınamadı${v&&v.hata?': '+kac(v.hata):''}. Arama kutusu yine çalışır.</div>`;return}
+  const bol=(ad,l,kan)=>`<div class="bolum">${ad}</div>${kan&&kan.length?`<div class="cipler">${kan.map(k=>`<button class="cip-b" onclick="kanalAc('${k.kanal_id}')">${kac(k.ad)}</button>`).join('')}</div>`:''}${l&&l.length?vSira(l):'<div class="alt">Şu an canlı yayın bulunamadı.</div>'}`;
+  b.innerHTML=bol('⚽ Spor: canlı yayınlar, maç yorumları',v.spor,v.kanallar?.spor_kanal)+bol('🎙️ Sohbet ve yorum yayınları',v.sohbet)+bol('📺 Haber kanalları canlı',v.haber,v.kanallar?.haber)+bol('🌍 Dünya haber kanalları',v.dunya,v.kanallar?.dunya)
+   +(v.zaman&&STATIK?`<div class="orj" style="margin-top:14px">Kanal listesi ${once(v.zaman)} hazırlandı.</div>`:'');
+}
+async function ytAra(){const q=$('#ytQ').value.trim(),tur=$('#ytTur').value,s=$('#ytSonuc');if(!q){s.innerHTML='';return}
+  GORUNUM.q=q;GORUNUM.tur=tur;$('#ytQ').blur();
+  s.innerHTML='<div class="yukleniyor">YouTube\'da aranıyor…</div>';
+  try{const l=await ytAraVeri(q,tur);
+    const kan=l.filter(o=>o.tip==='kanal'),vid=l.filter(o=>o.tip==='video');
+    s.innerHTML=`<div class="bolum">“${kac(q)}” için ${({video:'videolar',canli:'canlı yayınlar',kanal:'kanallar / kişiler',bugun:'bugün yüklenenler'})[tur]} <button class="btn" style="margin-left:auto;padding:4px 10px" onclick="$('#ytSonuc').innerHTML='';$('#ytQ').value='';GORUNUM.q=''">✕</button></div>`+
+     (kan.length?`<div class="kanallar">${kan.map(kKart).join('')}</div>`:'')+(vid.length?vIzgara(vid):'')+(!l.length?'<div class="alt">Sonuç bulunamadı. Başka bir tür (ör. Videolar) deneyin.</div>':'')}
+  catch(e){s.innerHTML=`<div class="uyari">${kac(e.message)}. <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank">YouTube'da ara ↗</a></div>`}}
+// ---------------- Radyo (Radio Browser açık dizini; çalar altta kalır, uygulamada gezerken müzik sürer)
+const RB=['https://de1.api.radio-browser.info','https://de2.api.radio-browser.info','https://all.api.radio-browser.info'];
+const HTTPS=location.protocol==='https:', rA=$('#rAudio'), HLS_OK=!!rA.canPlayType('application/vnd.apple.mpegurl');
+const RKAT=[['hepsi','🔥 En çok dinlenen',null],['pop','🎤 Pop',/\bpop|\bhit|top ?40/],['turku','🪕 Türkü / Halk',/türkü|turku|folk|halk|thm|oyun hava/],['arabesk','💔 Arabesk / Damar',/arabesk|damar|fantez|fantaz/],
+ ['slow','🌙 Slow / Sakin',/slow|love|romanti|a[şs]k\b|easy listening|chill|relax|lounge|ambient/],['nostalji','📼 Nostalji',/nostal|oldies|retro|\b[6-9]0|alt[ıi]n/],['rock','🎸 Rock',/rock|metal|indie|alternat/],['rap','🎧 Rap / Hip-hop',/\brap\b|hip.?hop|r&b/],
+ ['dans','🪩 Dans / Elektronik',/dance|house|electro|edm|techno|club|disco/],['caz','🎷 Caz / Blues',/jazz|\bcaz|blues|soul/],['klasik','🎻 Klasik / Sanat',/classical|klasik|sanat|tsm|opera/],['haber','📰 Haber / Spor',/news|haber|talk|spor|public radio/],['dini','🕌 Dini',/islam|ilahi|kuran|quran|religio|dini\b|christian|gospel/]];
+const R={ist:null,liste:[],kat:'hepsi',q:'',goster:60,deneme:0,caldi:false,istek:false,kop:false,son:-1,sonZ:0,zt:0,url:'',dTxt:'',sarki:'',uyku:0,gor:null,sira:0};
+const rOku=a=>{try{return JSON.parse(localStorage[a]||'[]')}catch(e){return[]}}, rYaz=(a,v)=>{try{localStorage[a]=JSON.stringify(v)}catch(e){}};
+const rUlke=()=>localStorage.radyoUlke??'TR', rFavMi=s=>rOku('radyoFav').some(f=>f.id===s.id);
+let RSUN=0;
+async function rb(yol){for(let i=0;i<RB.length;i++){const n=(RSUN+i)%RB.length;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);const r=await fetch(RB[n]+yol,{signal:c.signal});clearTimeout(t);if(r.ok){RSUN=n;return await r.json()}}catch(e){}}
+  throw new Error('Radyo dizinine şu an ulaşılamadı')}
+// tarayıcının çalamayacağını ele (güvenli sayfada http yayın, HLS desteklemeyen tarayıcıda m3u8), aynı adlı kopyaları at
+function rSade(l){const g=new Set(),ok=u=>u&&(!HTTPS||/^https:/i.test(u));
+  return l.map(s=>{const u=ok(s.url_resolved)?s.url_resolved:ok(s.url)?s.url:'';return{id:s.stationuuid,ad:(s.name||'').trim().replace(/\s+/g,' ').slice(0,60),url:u,url2:ok(s.url)&&s.url!==u?s.url:'',logo:ok(s.favicon)?s.favicon:'',
+    etiket:(s.tags||'').split(',').map(t=>t.trim()).filter(Boolean).slice(0,3).join(', '),ulke:s.countrycode||'',kb:s.bitrate||0,hls:s.hls?1:0}})
+   .filter(s=>{if(!s.url||!s.ad||(s.hls&&!HLS_OK))return false;const k=s.ad.toLowerCase().replace(/[^a-z0-9ğüşıöç]/g,'')||s.id;return !g.has(k)&&g.add(k)})}
+const R_ONB={};
+async function radyoListe(cc){if(R_ONB[cc])return R_ONB[cc];let eski=null;
+  try{const k=JSON.parse(localStorage.radyoOnb||'null');if(k&&k.cc===cc&&k.https===HTTPS&&k.l&&k.l.length){eski=k.l;if(Date.now()-k.z<6*36e5)return R_ONB[cc]=eski}}catch(e){}
+  try{const l=rSade(await rb('/json/stations/search?'+(cc?'countrycode='+cc+'&':'')+'order=clickcount&reverse=true&hidebroken=true&limit='+(cc?400:250)+(HTTPS?'&is_https=true':'')));
+    if(l.length){R_ONB[cc]=l;try{localStorage.radyoOnb=JSON.stringify({cc,https:HTTPS,z:Date.now(),l})}catch(e){}}return l}
+  catch(e){if(eski)return eski;throw e}}
+const rLogo=s=>`📻${s.logo?`<img src="${kac(s.logo)}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.remove()">`:''}`;
+function rKart(s,li){const f=rFavMi(s);return `<div class="rk${R.ist&&R.ist.id===s.id?' cal':''}" data-rid="${kac(s.id)}" onclick="radyoCal(${kay(s)},${li})"><span class="rlogo">${rLogo(s)}</span>
+  <div class="rb"><b>${kac(s.ad)}</b><span class="orj">${kac([s.etiket,s.kb?s.kb+' kb':''].filter(Boolean).join(' · ')||'Canlı yayın')}</span></div>
+  <button class="yildiz${f?' dolu':''}" onclick="event.stopPropagation();radyoFav(${kay(s)})" title="Favori" aria-label="Favori">${f?'★':'☆'}</button></div>`}
+const rIzgara=l=>{const li=kay(l);return `<div class="rizgara">${l.map(s=>rKart(s,li)).join('')}</div>`};
+async function radyoCiz(){const cc=rUlke(),ul=(META.ulkeler||[]).filter(u=>u.kod!=='TR'&&u.kod!=='INT');
+  icerik.innerHTML=`<div class="sayfa-bas"><div><h2>📻 Radyo</h2><div class="alt">Bir istasyona dokunun, çalsın; haberlerde gezerken müzik sürer. ★ ile favorilerinize ekleyin.</div></div></div>
+   <form class="yt-ara" onsubmit="radyoAra();return false"><input id="rQ" type="search" enterkeyhint="search" placeholder="Radyo ara: Kral, Power, TRT, jazz…" value="${kac(R.q)}">
+    <select id="rUlke" title="Ülke" onchange="localStorage.radyoUlke=this.value;R.q='';R.kat='hepsi';R.goster=60;radyoCiz()"><option value="TR">Türkiye</option><option value="">🌍 Dünya geneli</option>${ul.map(u=>`<option value="${kac(u.kod)}">${kac(u.ad)}</option>`).join('')}</select><button class="btn ana">Ara</button></form>
+   <div class="filtre rkat">${RKAT.map(k=>`<button class="btn${R.kat===k[0]&&!R.q?' aktif':''}" onclick="R.kat='${k[0]}';R.q='';R.goster=60;radyoCiz()">${k[1]}</button>`).join('')}</div>
+   <div id="rGovde"><div class="isk" style="height:220px;border-radius:16px"></div></div>`;
+  $('#rUlke').value=cc;if($('#rUlke').value!==cc){localStorage.radyoUlke='TR';$('#rUlke').value='TR'}
+  const sira=++R.sira,c2=rUlke(),q=R.q;let l=[],bas='',not='';
+  try{
+    if(q){const ara=u=>rb(`/json/stations/search?name=${encodeURIComponent(q)}${u?'&countrycode='+u:''}&order=clickcount&reverse=true&hidebroken=true&limit=150${HTTPS?'&is_https=true':''}`).then(rSade);
+      l=await ara(c2);bas=`“${kac(q)}” için istasyonlar`;if(!l.length&&c2){l=await ara('');if(l.length)not='Seçili ülkede bulunamadı; tüm dünyadan sonuçlar gösteriliyor.'}}
+    else{const k=RKAT.find(x=>x[0]===R.kat)||RKAT[0];l=await radyoListe(c2);if(k[2])l=l.filter(s=>k[2].test((s.ad+' '+s.etiket).toLowerCase()));bas=k[1]}
+  }catch(e){if(sira===R.sira&&$('#rGovde'))$('#rGovde').innerHTML=`<div class="uyari">${kac(e.message)}. İnternet bağlantınızı denetleyip yeniden deneyin; favorileriniz aşağıda.</div>`+rFavBolum();return}
+  if(sira!==R.sira||GORUNUM.sayfa!=='radyo')return;
+  R.gor={l,bas,not};radyoBoya()}
+const rFavBolum=()=>{const f=rOku('radyoFav');return f.length?`<div class="bolum" style="margin-top:8px">★ Favorilerim</div>${rIzgara(f)}`:''};
+function radyoBoya(){const g=$('#rGovde');if(!g||!R.gor)return;const {l,bas,not}=R.gor,son=rOku('radyoSon').filter(s=>!rFavMi(s)).slice(0,6);
+  g.innerHTML=(R.q?'':rFavBolum()+(son.length&&R.kat==='hepsi'?`<div class="bolum">🕒 Son dinlenenler</div>${rIzgara(son)}`:''))
+   +`<div class="bolum"${R.q?' style="margin-top:8px"':''}>${bas} <span class="orj" style="font-style:normal">${l.length} istasyon</span>${R.q?`<button class="btn" style="margin-left:auto;padding:4px 10px" onclick="R.q='';radyoCiz()">✕</button>`:''}</div>`
+   +(not?`<div class="uyari">${not}</div>`:'')
+   +(l.length?(()=>{const li=kay(l);return `<div class="rizgara">${l.slice(0,R.goster).map(s=>rKart(s,li)).join('')}</div>`})()+(l.length>R.goster?`<button class="btn devam" onclick="R.goster+=90;radyoBoya()">Daha fazla göster</button>`:''):`<div class="alt">${R.q?'Bu adla çalınabilir istasyon bulunamadı. Daha kısa bir ad deneyin.':'Bu türde istasyon bulunamadı; başka bir tür ya da 🔥 En çok dinlenen\'i seçin.'}</div>`)
+   +`<div class="orj" style="margin-top:18px;font-style:normal">İstasyon listesi açık Radio Browser dizininden gelir${HTTPS?'; telefonda yalnız güvenli (https) yayınlar listelenir':''}${HLS_OK?'':'; bu tarayıcının çalamadığı (HLS) yayınlar gizlenir'}. Açılmayan istasyonda ⏭ ile sonrakine geçin.</div>`}
+function radyoAra(){R.q=$('#rQ').value.trim();R.goster=60;$('#rQ').blur();radyoCiz()}
+function rDurum(t){if(t!=null)R.dTxt=t;const k=R.uyku?Math.max(1,Math.ceil((R.uyku-Date.now())/6e4)):0;$('#rDurum').textContent=(R.sarki&&!rA.paused?'♪ '+R.sarki:R.dTxt)+(k?` · ⏱ ${k} dk`:'')}
+function rCubuk(){const s=R.ist;if(!s)return;$('#rAd').textContent=s.ad;$('#rLogo').innerHTML=rLogo(s);const f=rFavMi(s);$('#rFav').textContent=f?'★':'☆';$('#rFav').classList.toggle('dolu',f);
+  document.querySelectorAll('.rk').forEach(e=>e.classList.toggle('cal',e.dataset.rid===s.id))}
+function rMedya(){if(!('mediaSession' in navigator)||!R.ist)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:R.sarki||R.ist.ad,artist:R.sarki?R.ist.ad:'Canlı radyo',album:'Gündem Radyo',
+  artwork:[R.ist.logo?{src:R.ist.logo}:{src:new URL('static/ikon-512.png',document.baseURI).href,sizes:'512x512',type:'image/png'}]})}catch(e){}}
+// Power grubu: dizindeki 96/128 kb adresin aynı sunucuda 256 kb sürümü var (açılmazsa rHata asıl adrese döner)
+const rIyi=u=>u.replace(/^(https:\/\/(?:listen|live)\.powerapp\.com\.tr\/.+\/)(?:96|128)(\/(?:chunks|playlist)\.m3u8)/,'$1256$2');
+const rDur=()=>{R.istek=false;R.kop=false;clearTimeout(R.zt);rA.pause()};   // kullanıcının isteğiyle durdurma (bekçi yeniden başlatmaz)
+function radyoBaslat(u){R.url=u;R.istek=true;R.kop=false;R.son=-1;R.sonZ=Date.now();clearTimeout(R.zt);rA.src=u;rDurum('Bağlanıyor…');const p=rA.play();if(p)p.catch(e=>{if(e.name==='NotAllowedError'){R.istek=false;rDurum('Başlatmak için ▶ düğmesine dokunun');$('#rOynat').textContent='▶'}})}
+function radyoCal(i,li){const s=typeof i==='number'?KAYIT[i]:i;if(!s)return;if(li!=null&&KAYIT[li])R.liste=KAYIT[li];
+  if(R.ist&&R.ist.id===s.id&&!rA.paused&&R.caldi){rDur();return}
+  R.ist=s;R.deneme=0;R.caldi=false;R.sarki='';document.body.classList.add('radyo-acik');
+  if($('#oynatici').classList.contains('acik'))oynatKapat();speechSynthesis.cancel();
+  radyoBaslat(rIyi(s.url));rCubuk();rMedya();
+  rYaz('radyoSon',[s,...rOku('radyoSon').filter(x=>x.id!==s.id)].slice(0,12));
+  if(/^[\w-]{36}$/.test(s.id))fetch(RB[RSUN]+'/json/url/'+s.id).catch(()=>{})}   // dizine "dinlendi" bildirimi (sıralamayı besler)
+function radyoDugme(){if(!R.ist)return;if(rA.paused){R.deneme=0;radyoBaslat(R.url||R.ist.url)}else rDur()}
+function radyoKomsu(y){let l=R.liste&&R.liste.length?R.liste:rOku('radyoFav');if(!l.length||!R.ist)return;const i=l.findIndex(s=>s.id===R.ist.id);radyoCal(l[((i<0?(y>0?-1:0):i)+y+l.length)%l.length])}
+function radyoFav(i){const s=i==null?R.ist:KAYIT[i];if(!s)return;const f=rOku('radyoFav');rYaz('radyoFav',f.some(x=>x.id===s.id)?f.filter(x=>x.id!==s.id):[...f,s]);rCubuk();if(GORUNUM.sayfa==='radyo')radyoBoya()}
+function radyoUyku(dk){R.uyku=dk?Date.now()+dk*6e4:0;$('#rUyku').value=dk?String(dk):'0';rDurum()}
+function radyoKapat(){R.ist=null;R.uyku=0;R.sarki='';$('#rUyku').value='0';rDur();rA.removeAttribute('src');rA.load();document.body.classList.remove('radyo-acik');
+  document.querySelectorAll('.rk.cal').forEach(e=>e.classList.remove('cal'));if('mediaSession' in navigator)navigator.mediaSession.metadata=null}
+function rHata(){if(!R.ist)return;const s=R.ist;
+  if(R.caldi)return rYeniden();
+  if(R.url!==s.url&&R.url!==s.url2)return radyoBaslat(s.url);               // yüksek kalite adresi açılmadı: dizindeki asıl adres
+  if(s.url2&&R.url!==s.url2)return radyoBaslat(s.url2);                     // dizindeki ikinci adresi dene
+  R.istek=false;$('#rOynat').textContent='▶';rDurum('Bu istasyon şu an açılamıyor; ⏭ ile sonrakine geçin')}
+// çalarken kopan / takılan yayını baştan bağlar (HLS oturumu da yenilenir); internet yoksa gelmesini bekler
+function rYeniden(){if(!R.ist||!R.istek)return;
+  if(navigator.onLine===false){R.kop=true;rDurum('İnternet yok; bağlantı gelince kendiliğinden sürer');return}
+  if(R.deneme>=8){R.istek=false;R.kop=true;$('#rOynat').textContent='▶';rDurum('Yayına bağlanılamadı; ▶ ile yeniden deneyin ya da ⏭ ile sonrakine geçin');return}
+  R.deneme++;rDurum('Bağlantı koptu, yeniden bağlanıyor…');clearTimeout(R.zt);const ben=R.ist;R.sonZ=Date.now();
+  R.zt=setTimeout(()=>{if(R.ist===ben&&R.istek)radyoBaslat(R.url)},R.deneme>1?2500:400)}
+// bekçi: çal düğmesi açıkken ses ilerlemiyorsa (yayın hata vermeden sessizce durdu) yeniden bağlan
+setInterval(()=>{if(!R.ist||!R.istek)return;const z=Date.now(),t=rA.currentTime;
+  if(rA.paused&&!rA.ended)return;
+  if(t!==R.son&&!rA.ended){R.son=t;R.sonZ=z;return}
+  if(z-R.sonZ>(R.caldi?9000:20000)){R.sonZ=z;rHata()}},2000);
+addEventListener('online',()=>{if(R.ist&&(R.kop||R.istek&&rA.readyState<3)){R.deneme=0;radyoBaslat(R.url)}});
+rA.addEventListener('playing',()=>{R.caldi=true;R.deneme=0;$('#rOynat').textContent='⏸';rDurum('🔴 Canlı'+(R.ist&&R.ist.etiket?' · '+R.ist.etiket:''));rSarki()});
+rA.addEventListener('waiting',()=>{if(R.ist)rDurum('Bağlanıyor…')});
+rA.addEventListener('pause',()=>{if(R.ist&&R.istek&&Date.now()-R.sonZ<1500&&rA.readyState<2)return;   // adres değişirken gelen geçici duraklama
+  $('#rOynat').textContent='▶';if(!R.ist||rA.error)return;
+  if(R.istek&&R.caldi&&!rA.ended&&rA.readyState<3)return rYeniden();      // kullanıcı durdurmadı, arabellek boşaldı: kopma say
+  R.istek=false;rDurum('Duraklatıldı')});
+rA.addEventListener('error',rHata);rA.addEventListener('ended',rHata);
+rA.volume=Math.min(1,Math.max(0,parseFloat(localStorage.radyoSes??'1')||0));$('#rSes').value=rA.volume;$('#rSes').oninput=e=>{rA.volume=+e.target.value;localStorage.radyoSes=e.target.value};
+if('mediaSession' in navigator){const m=navigator.mediaSession,h=(a,f)=>{try{m.setActionHandler(a,f)}catch(e){}};
+  h('play',radyoDugme);h('pause',rDur);h('stop',rDur);h('previoustrack',()=>radyoKomsu(-1));h('nexttrack',()=>radyoKomsu(1))}
+// çalan şarkı adı: yalnız bilgisayarda (yerel sunucu yayının ICY başlığını okur) ve yalnız bunu yayımlayan istasyonlarda
+async function rSarki(){const s=R.ist;if(STATIK||!s||s.hls||rA.paused)return;
+  try{const r=await api('/api/radyo/sarki?url='+encodeURIComponent(R.url));if(R.ist!==s)return;const t=(r.sarki||'').trim();R.sarki=t&&t.toLowerCase()!==s.ad.toLowerCase()?t:'';rDurum();rMedya()}catch(e){}}
+setInterval(()=>{if(!R.ist)return;if(R.uyku&&Date.now()>=R.uyku){R.uyku=0;$('#rUyku').value='0';rDur();rDurum('Uyku zamanlayıcı radyoyu durdurdu');return}if(R.uyku)rDurum()},15000);
+setInterval(rSarki,30000);
+function xProfil(t,kutu){const g=$(kutu||'#xKul'),v=g.value.trim();if(!v&&!['spaces','ana'].includes(t))return g.focus();const h=v.replace(/^@/,'').replace(/\s+/g,'');
+  if(t==='ana')return xAc('https://x.com/home');
+  if(t==='profil')return xAc('https://x.com/'+encodeURIComponent(h));
+  xAc(xWeb(v||'gündem',t))}
+
+// ---------------- okuyucu
+function md(t){
+  let h=kac(t).replace(/^#{1,4} (.*)$/gm,'<h4>$1</h4>')
+   .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[-*•] (.*)$/gm,'<li>$1</li>').replace(/^\s*\d+[.)] (.*)$/gm,'<li>$1</li>');
+  return h.split(/\n{2,}/).map(b=>b.includes('<li>')?'<ul>'+b+'</ul>':b.startsWith('<h4>')?b:'<p>'+b.replace(/\n/g,'<br>')+'</p>').join('');
+}
+const paragraf=t=>(t||'').split('\n').filter(x=>x.trim()).map(x=>`<p>${kac(x)}</p>`).join('');
+let OKU=null;
+async function okuyucuAc(id){
+  $('#perde').classList.add('acik');$('#okuyucu').classList.add('acik');$('#okuyucu').scrollTop=0;
+  $('#okIc').innerHTML=`<div class="isk" style="height:14px;width:40%;margin-top:30px"></div><div class="isk" style="height:30px;margin:16px 0 8px"></div><div class="isk" style="height:30px;width:70%"></div><div class="isk" style="height:160px;margin-top:26px;border-radius:14px"></div><div class="yukleniyor">Tam metin çekilip Türkçeye çevriliyor…</div>`;
+  const v=await api('/api/haber/'+id); OKU=v;
+  const h=v.haber, d=v.detay;
+  if(!d){$('#okIc').innerHTML=`<h1>${kac(h?.baslik_tr||h?.baslik||'')}</h1><div class="uyari">${kac(v.hata)}</div>${h?`<a class="btn" href="${kac(h.link)}" target="_blank">Kaynağa git ↗</a>`:''}`;return}
+  const cevrildi=h.dil!=='tr';
+  $('#okIc').innerHTML=`<div class="ust" ${katStil(h.kategori)}><span>${h.gizli?'📰':bay(h.ulke)} <b>${kac(h.gazete)}</b></span>${h.gizli?'':`<span class="cip">${kac(h.kategori_ad)}</span>`}<span>${once(h.ts)}</span>${cevrildi?'<span class="cip" style="--kat:var(--dunya)">'+h.dil.toUpperCase()+' → TR</span>':''}</div>
+   <h1>${kac(h.baslik_tr||(cevrildi?(d.metin_tr||'').split('\n')[0]:h.baslik))}</h1>${cevrildi?`<div class="orj">${kac(h.baslik)}</div>`:''}
+   <div class="araclar"><button class="btn ana" onclick="claudeDetay('${h.id}')">✦ Claude ile detaylı incele</button>
+    <a class="btn" href="${kac(d.gercek_link||h.link)}" target="_blank">Kaynağa git ↗</a>
+    <a class="btn" href="${v.claude_ai}" target="_blank">claude.ai</a>
+    <button class="btn" onclick="sesli()">🔊 Dinle</button>
+    <a class="btn" target="_blank" href="https://x.com/search?q=${encodeURIComponent((d.gercek_link||h.link))}&f=live">𝕏 Tartışmalar</a></div>
+   ${d.mobil?'<div class="uyari">Mobil sürümde bu haberin yalnız özeti var. Tamamı için "Kaynağa git" (Safari\'de aA › Çevir ile Türkçe okunur) ya da "Claude ile detaylı incele".</div>':''}
+   ${d.tam||d.mobil?'':'<div class="uyari">Bu sitenin tam metni alınamadı (ücretli abonelik ya da koruma). Gazetenin verdiği özet gösteriliyor; tamamı için "Kaynağa git".</div>'}
+   ${d.ceviri_hata===1?'<div class="uyari">Çeviri servisi şu an yoğun; orijinal dil gösteriliyor. Biraz sonra yeniden açınca Türkçesi gelir.</div>':''}
+   ${d.ceviri_hata===2?'<div class="uyari">Özet Türkçe; tam metnin çevirisi servis yoğun olduğu için şimdilik orijinal dilde. Biraz sonra yeniden açınca tamamı Türkçe gelir.</div>':''}
+   <div class="etiket">Özet</div><ul class="ozet">${(d.ozet_tr||[]).map(s=>`<li>${kac(s)}</li>`).join('')}</ul>
+   <div id="claudeKutu">${v.claude?`<div class="claude"><b>✦ Claude incelemesi</b>${md(v.claude)}</div>`:''}</div>
+   ${d.mobil?'':`<div class="sekme"><button class="aktif" onclick="sekme(this,'tr')">Türkçe metin</button>${cevrildi?`<button onclick="sekme(this,'orj')">Orijinal (${h.dil.toUpperCase()})</button>`:''}</div>
+   <div class="metin" id="metin">${paragraf(d.metin_tr)}</div>`}`;
+}
+function sekme(b,t){document.querySelectorAll('.sekme button').forEach(x=>x.classList.remove('aktif'));b.classList.add('aktif');$('#metin').innerHTML=paragraf(t==='tr'?OKU.detay.metin_tr:OKU.detay.metin)}
+async function claudeDetay(id){
+  const k=$('#claudeKutu');
+  if(!META.claude_var){window.open(OKU.claude_ai,'_blank');return}
+  k.innerHTML='<div class="claude yukleniyor">Claude haberi inceliyor (20–90 sn)…</div>';
+  const r=await api('/api/claude/'+id,{method:'POST'});
+  k.innerHTML=r.cevap?`<div class="claude"><b>✦ Claude incelemesi</b>${md(r.cevap)}</div>`:`<div class="uyari">Claude çalıştırılamadı: ${kac(r.hata)}<br><a href="${r.claude_ai}" target="_blank">Bunun yerine claude.ai'de aç →</a></div>`;
+}
+function sesli(){
+  speechSynthesis.cancel();
+  const t=[OKU.haber.baslik_tr||OKU.haber.baslik,...(OKU.detay.ozet_tr||[])].join('. ');
+  const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';speechSynthesis.speak(u);
+}
+function okuyucuKapat(){$('#perde').classList.remove('acik');$('#okuyucu').classList.remove('acik');speechSynthesis.cancel()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#oynatici').classList.contains('acik'))return oynatKapat();okuyucuKapat()}if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#ara').focus()}});
+
+// ---------------- ayarlar / yenileme
+function ayarAc(){const a=META.ayar;$('#aHesap').value=a.claude_hesap;$('#aModel').value=a.claude_model;$('#aDk').value=a.yenileme_dk;$('#aArsiv').value=a.arsiv_gun;
+  $('#aLan').innerHTML=`📰 ${META.durum.kaynak_sayisi} kaynak · 🔒 Uygulama yalnız bu bilgisayardan açılır; arşiv ve ayarlar yalnız bu bilgisayarda saklanır.`;
+  $('#aHata').innerHTML=META.durum.hatali_kaynak.length?META.durum.hatali_kaynak.map(kac).join('<br>'):'Hepsi çalışıyor.';ayarDlg.showModal()}
+async function ayarKaydet(){await api('/api/ayar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({claude_hesap:$('#aHesap').value,claude_model:$('#aModel').value,yenileme_dk:+$('#aDk').value,arsiv_gun:+$('#aArsiv').value})});ayarDlg.close();metaYukle()}
+async function yenileIste(){await api('/api/yenile',{method:'POST'});setTimeout(metaYukle,800)}
+$('#gunSec').onchange=()=>{metaYukle();ciz()};
+let araZ;$('#ara').oninput=()=>{clearTimeout(araZ);araZ=setTimeout(()=>{if(GORUNUM.sayfa!=='liste')GORUNUM={sayfa:'liste'};navCiz();listeCiz()},400)};
+setInterval(async()=>{await metaYukle();const d=META.durum,imza=d.son_yenileme+'|'+(d.ceviri_kuyruk>0);
+  if(DURUM_ESKI&&imza!==DURUM_ESKI&&!$('#okuyucu').classList.contains('acik')&&GORUNUM.sayfa!=='x'&&GORUNUM.sayfa!=='yt'&&GORUNUM.sayfa!=='radyo'&&!$('#oynatici').classList.contains('acik')&&!SAYFA&&!$('#ara').value)ciz();DURUM_ESKI=imza},15000);
+if(STATIK){document.querySelector('[title=Ayarlar]').style.display='none';$('#ara').placeholder='Ara…'}
+icerik.innerHTML=iskelet();
+metaYukle().then(()=>{DURUM_ESKI=META.durum.son_yenileme+'|'+(META.durum.ceviri_kuyruk>0);ciz()});
+</script>
+</body>
+</html>
